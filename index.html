@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeCircle</title>
+<meta name="claude:search" content="Website for SafeCircle, a personal safety app prototype. It explains SOS, automatic alerts, live location, safe-arrival timer, fake call, siren, recording and travel history, and lists emergency numbers. Black and white design with an animated circle of trusted contacts in the hero, for phones and laptops.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#000;--graphite:#1c1c1c;--paper:#fff;--mist:#ededed;--ash:#b8b8b8;--steel:#6b6b6b;--ease:cubic-bezier(.22,1,.36,1);--fast:.3s;--slow:.9s}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--graphite);font:400 17px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.027em}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-weight:500}
+h2{font-size:40px;line-height:1.05;letter-spacing:-.04em;margin-bottom:13px}
+h3{font-size:18px;line-height:1.1;margin-bottom:5px}
+section{padding:70px 20px;scroll-margin-top:40px}
+.wrap{max-width:960px;margin:0 auto}
+.lead{color:var(--steel);max-width:520px;margin-bottom:40px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--ash);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+/* one motion system: same easing and timing everywhere */
+.in{animation:rise var(--slow) var(--ease) calc(var(--i)*.12s) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.btn:focus-visible{outline:2px solid var(--ash);outline-offset:3px}
+.orbit{position:relative;width:min(320px,74vw);aspect-ratio:1;margin-bottom:40px;font-size:13px}
+.orbit span{position:absolute;border-radius:50%}
+.ring{border:1px solid rgba(255,255,255,.16)}
+.r1{inset:33%}.r2{inset:17%}.r3{inset:0}
+.wave{inset:0;border:1.5px solid #fff;box-shadow:0 0 30px rgba(255,255,255,.35),inset 0 0 30px rgba(255,255,255,.2);animation:wave 4s linear infinite}
+@keyframes wave{0%{transform:scale(.08);opacity:1}75%{transform:scale(1);opacity:.35}85%,100%{transform:scale(1.08);opacity:0}}
+.you{left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;background:#fff;color:#000;display:grid;place-items:center;font-weight:500;animation:beat 4s var(--ease) infinite}
+@keyframes beat{0%{transform:scale(1.15);box-shadow:0 0 0 0 rgba(255,255,255,.5)}30%,100%{transform:scale(1);box-shadow:0 0 0 18px rgba(255,255,255,0)}}
+.orbit .who{width:0;height:0;color:#fff;border-radius:0}
+.who i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#555;animation:lit 4s var(--ease) var(--t) infinite}
+@keyframes lit{0%{background:#fff;transform:scale(1.6);box-shadow:0 0 22px 6px rgba(255,255,255,.55)}40%,100%{background:#555;transform:scale(1);box-shadow:0 0 0 0 transparent}}
+.who{white-space:nowrap;line-height:1;text-indent:14px}
+.js .rv{opacity:0;transform:translateY(32px);transition:opacity var(--slow) var(--ease) var(--d,0s),transform var(--slow) var(--ease) var(--d,0s)}
+.js .rv.seen{opacity:1;transform:none}
+.bar{height:2px;background:rgba(255,255,255,.18);margin-bottom:20px;max-width:200px}
+.bar i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0);transition:transform 1s linear}
+.steps li{transition:opacity var(--slow) var(--ease),border-color var(--slow) var(--ease),padding-left var(--slow) var(--ease)}
+.steps.run li{opacity:.55}
+.steps.run li.now{opacity:1;border-color:#fff;padding-left:10px}
+:root{interpolate-size:allow-keywords}
+details::details-content{height:0;overflow:hidden;transition:height var(--fast) var(--ease),content-visibility var(--fast) allow-discrete}
+details[open]::details-content{height:auto}
+summary{list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";transition:rotate var(--fast) var(--ease)}
+details[open] summary::after{rotate:45deg}
+#pause{background:none;color:#fff;cursor:pointer;font-family:inherit;margin-bottom:29px}
+#pause:hover{color:#1c1c1c;background:#fff}
+.paused .orbit *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}#pause{display:none}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;top:13px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:30px;padding:5px 20px;border-radius:1000px;background:rgba(28,28,28,.72);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.08)}
+.nav a{padding:10px 0;opacity:.7;transition:opacity var(--fast) var(--ease)}
+.nav a:hover,.nav a.here{opacity:1}
+.nav .mark{opacity:1;font-weight:500;font-size:17px}
+.hero{position:relative;min-height:100vh;min-height:100svh;background:radial-gradient(circle at 50% 30%,#232323,#000 60%);overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:100px 20px 50px}
+.hero h1{text-wrap:balance;font-size:60px;line-height:1;letter-spacing:-.05em;margin-bottom:20px}
+.hero p{max-width:440px;margin-bottom:29px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-block;border:1px solid currentColor;border-radius:100px;padding:13px 20px;font-size:13px;font-weight:500}
+.btn{transition:background var(--fast) var(--ease),color var(--fast) var(--ease),transform var(--fast) var(--ease)}
+.btn:hover{background:#fff;color:#1c1c1c;transform:translateY(-2px)}
+.hero small{margin-top:20px;font-size:11px;color:#b8b8b8}
+@media (max-width:600px){.hero h1{font-size:40px;letter-spacing:-.04em}.nav{gap:13px;padding:5px 13px;font-size:11px}.nav .mark{font-size:15px}}
+</style>
+<nav class="nav" aria-label="Main">
+  <a href="#features">FEATURES</a>
+  <a href="#how">HOW IT WORKS</a>
+  <a class="mark" href="#top">SafeCircle</a>
+  <a href="#help">HELP</a>
+</nav>
+<header class="hero" id="top">
+  <div class="orbit in" style="--i:0" role="img" aria-label="Illustration: you at the centre, sending an alert out to Mum, a friend and your sister">
+    <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+    <span class="wave"></span>
+    <span class="you">You</span>
+    <span class="who" style="left:23.0%;top:31.1%;--t:1.89s"><i></i>Mum</span>
+    <span class="who" style="left:91.0%;top:21.3%;--t:3.00s"><i></i>Friend</span>
+    <span class="who" style="left:77.0%;top:68.9%;--t:1.89s"><i></i>Sister</span>
+  </div>
+  <h1 class="in" style="--i:1">Help is one tap away.</h1>
+  <p class="in" style="--i:2">Alert the people you trust, let them follow your journey and keep emergency numbers close.</p>
+  <div class="row in" style="--i:3">
+    <a class="btn" href="#how">See how SOS works</a>
+    <a class="btn" href="#features">Explore features</a>
+  </div>
+  <small class="in" style="--i:4">This page sends no alerts.</small>
+</header>
+
+<style>
+.tabs{display:none}
+.group{font-size:13px;color:var(--steel);margin:29px 0 10px}
+.item{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;padding:29px 0;border-top:1px solid rgba(0,0,0,.12)}
+.item h4{font-size:18px;font-weight:500}
+.item p{color:var(--steel)}
+.item small{display:block;margin-top:5px;font-size:13px;color:var(--graphite)}
+.tabbed .picker{display:grid;grid-template-columns:280px minmax(0,1fr);gap:60px;align-items:start}
+.tabbed .tabs{display:flex;flex-direction:column;gap:5px}
+.tabbed .group{display:none}
+.tabs button{font:500 18px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.027em;text-align:left;background:none;border:0;border-radius:100px;padding:13px 20px;color:var(--steel);cursor:pointer;transition:background var(--fast) var(--ease),color var(--fast) var(--ease)}
+.tabs button:hover{color:#000}
+.tabs button[aria-selected=true]{background:#000;color:#fff}
+.tabs button:focus-visible{outline:2px solid var(--steel);outline-offset:3px}
+.tabbed .panel .item{animation:rise var(--slow) var(--ease) both}
+.tabbed .panel .item:nth-of-type(2){animation-delay:.08s}
+.tabbed .panel .item:nth-of-type(3){animation-delay:.16s}
+@media (max-width:760px){
+.tabbed .picker{grid-template-columns:1fr;gap:20px}
+.tabbed .tabs{display:grid;grid-template-columns:1fr 1fr}
+.tabs button{font-size:13px;text-align:center;padding:13px 5px;border:1px solid rgba(0,0,0,.16)}
+.item{grid-template-columns:1fr;gap:5px;padding:20px 0}
+}
+</style>
+<section id="features">
+  <div class="wrap">
+    <h2>Make a plan before you need it.</h2>
+    <p class="lead">Tools for before, during and after. SafeCircle is a prototype, and these features are still being tested.</p>
+    <div class="picker">
+      <div class="tabs" role="tablist" aria-label="Features by moment">
+        <button type="button" role="tab" id="t0" aria-controls="p0">Before you set off</button>
+        <button type="button" role="tab" id="t1" aria-controls="p1">In the moment</button>
+        <button type="button" role="tab" id="t2" aria-controls="p2">Staying connected</button>
+        <button type="button" role="tab" id="t3" aria-controls="p3">Yours to keep</button>
+      </div>
+      <div>
+        <div class="panel" id="p0">
+          <h3 class="group">Before you set off</h3>
+          <div class="item"><h4>Trusted contacts</h4><p>Choose who gets your alerts and location. Change the list at any time.</p></div>
+          <div class="item"><h4>Safe-arrival timer</h4><p>Say when you expect to arrive. Miss the check-in and the app reminds you. <small>Alerting contacts for you needs setup.</small></p></div>
+          <div class="item"><h4>Journey note</h4><p>Tell your contacts where you are heading.</p></div>
+        </div>
+        <div class="panel" id="p1">
+          <h3 class="group">In the moment</h3>
+          <div class="item"><h4>SOS alert</h4><p>A five-second countdown, then an alert with your location. Cancel with your PIN.</p></div>
+          <div class="item"><h4>Siren and torch</h4><p>A loud sound and a flashing light to draw attention.</p></div>
+          <div class="item"><h4>Fake call</h4><p>Make your phone ring so you have a reason to step away. <small>Keep the app open.</small></p></div>
+        </div>
+        <div class="panel" id="p2">
+          <h3 class="group">Staying connected</h3>
+          <div class="item"><h4>Automatic alerts</h4><p>Contacts get your SOS on Telegram without you tapping Send. <small>Needs internet and Telegram.</small></p></div>
+          <div class="item"><h4>Live location</h4><p>Contacts can watch you move on a map while you share. <small>Needs internet and Telegram.</small></p></div>
+          <div class="item"><h4>I'm safe</h4><p>One tap stops live sharing and lets your contacts know.</p></div>
+        </div>
+        <div class="panel" id="p3">
+          <h3 class="group">Yours to keep</h3>
+          <div class="item"><h4>Audio recording</h4><p>Record during SOS if you choose. Files stay on your phone. <small>Off until you turn it on.</small></p></div>
+          <div class="item"><h4>Travel history</h4><p>Save where a trip started and ended. Cleared after 30 days.</p></div>
+          <div class="item"><h4>Light and dark</h4><p>Switch the look of the app to suit the time of day.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.dark{background:var(--graphite);color:#fff}
+.dark .lead{color:var(--ash)}
+.lcd{display:inline-block;font:400 20px/1 VT323,monospace;letter-spacing:.04em;padding:5px 10px;border-radius:10px;background:#000;margin-bottom:20px}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:60px 1fr;padding:20px 0;border-top:1px solid rgba(255,255,255,.18)}
+.steps li::before{content:"0" counter(s);font-size:13px;color:var(--ash)}
+.steps p{color:var(--ash)}
+</style>
+<section class="dark" id="how">
+  <div class="wrap">
+    <div class="lcd" id="lcd" aria-hidden="true">00:05</div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <h2>From tap to alert.</h2>
+    <p class="lead">SOS is for your trusted contacts. It does not call emergency services.</p>
+    <ol class="steps">
+      <li><div><h3>Tap SOS</h3><p>A five-second countdown starts on the home screen.</p></div></li>
+      <li><div><h3>Cancel if needed</h3><p>Started it by mistake? Enter your PIN during the countdown.</p></div></li>
+      <li><div><h3>Your alert goes out</h3><p>Telegram contacts get it automatically, if set up. Otherwise a text opens ready, and you tap Send.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.center{text-align:center}
+.center .lead{margin-left:auto;margin-right:auto}
+.nums{display:flex;justify-content:center;gap:60px}
+.nums a{display:block;padding:10px}
+.nums b{display:block;font-weight:500;font-size:60px;line-height:1;letter-spacing:-.05em}
+.nums span{font-size:13px;color:var(--steel)}
+</style>
+<section class="center" id="help">
+  <div class="wrap">
+    <h2>Need urgent help?</h2>
+    <p class="lead">If you are in immediate danger, call emergency services yourself.</p>
+    <div class="nums">
+      <a href="tel:112"><b>112</b><span>Emergency, India</span></a>
+      <a href="tel:181"><b>181</b><span>Women's helpline</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq{background:var(--mist)}
+details{border-top:1px solid rgba(0,0,0,.12);padding:5px 0}
+summary{cursor:pointer;font-size:18px;font-weight:500;padding:13px 0}
+details p{padding-bottom:13px;max-width:560px}
+</style>
+<section class="faq">
+  <div class="wrap">
+    <h2>Good to know.</h2>
+    <p class="lead">What happens when you share your location or use SOS.</p>
+    <details open><summary>Does SOS call emergency services?</summary><p>No. It alerts your trusted contacts. In India, call 112 for emergency services.</p></details>
+    <details><summary>Is the alert sent automatically?</summary><p>Only to contacts who joined through Telegram, and only when your phone has internet. For text messages, you still tap Send.</p></details>
+    <details><summary>Who can see my location?</summary><p>Contacts you choose. A text message carries the place where you were when you sent it. Live location keeps moving until you tap I'm safe.</p></details>
+    <details><summary>Do my contacts need the app?</summary><p>No. Text messages reach any mobile phone. Automatic alerts and live location need Telegram.</p></details>
+    <details><summary>Is audio recorded?</summary><p>Only if you turn it on. Recordings stay on your phone, and you can delete them. Check the recording laws where you live.</p></details>
+    <details><summary>Can I download SafeCircle?</summary><p>Not yet. It is a prototype that has not finished testing, so do not rely on it in an emergency.</p></details>
+  </div>
+</section>
+
+<style>
+footer{background:#000;color:#fff;padding:50px 20px;text-align:center;font-size:13px}
+footer .row{gap:30px;margin:20px 0}
+footer .row a{opacity:.6;padding:10px 0}
+footer .row a:hover{opacity:1}
+footer p{color:var(--ash);font-size:11px}
+</style>
+<footer>
+  <button type="button" class="btn" id="pause" aria-pressed="false">Pause animations</button>
+  <div style="font-size:18px;font-weight:500">SafeCircle</div>
+  <div class="row"><a href="#features">Features</a><a href="#how">How SOS works</a><a href="#help">Emergency numbers</a></div>
+  <p>Prototype, still being tested. This page sends no alerts.</p>
+</footer>
+<script>
+(()=>{
+const root=document.documentElement, still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false;
+
+// scroll reveals, staggered within each group
+if('IntersectionObserver' in window && !still){
+  root.classList.add('js');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('section h2,section .lead,.picker,.steps li,.nums a,details').forEach(el=>{
+    const i=[...el.parentNode.children].indexOf(el);
+    if(!el.closest('.steps')){el.classList.add('rv');el.style.setProperty('--d',(i%3)*.12+'s');io.observe(el)}
+  });
+}
+
+// feature tabs (without scripts, every group simply shows)
+const tabs=[...document.querySelectorAll('[role=tab]')];
+const pick=n=>tabs.forEach((t,i)=>{
+  const on=i===n, panel=document.getElementById('p'+i);
+  t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; panel.hidden=!on;
+});
+document.getElementById('features').classList.add('tabbed');
+tabs.forEach((t,i)=>{
+  document.getElementById('p'+i).setAttribute('role','tabpanel');
+  document.getElementById('p'+i).setAttribute('aria-labelledby',t.id);
+  t.addEventListener('click',()=>pick(i));
+  t.addEventListener('keydown',e=>{
+    const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+    if(d){e.preventDefault();const n=(i+d+tabs.length)%tabs.length;pick(n);tabs[n].focus()}
+  });
+});
+pick(0);
+
+// countdown, progress bar and steps move together
+const lcd=document.getElementById('lcd'), bar=document.getElementById('bar'), steps=document.querySelector('.steps');
+if(!still){
+  let t=0, visible=false;
+  const draw=()=>{
+    const left=Math.max(5-t,0), now=left>2?0:left>0?1:2;
+    lcd.textContent='00:0'+left;
+    bar.style.transform='scaleX('+(5-left)/5+')';
+    steps.classList.add('run');
+    [...steps.children].forEach((li,i)=>li.classList.toggle('now',i===now));
+  };
+  new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!visible){t=0;draw()}visible=v},{threshold:.3}).observe(document.getElementById('how'));
+  setInterval(()=>{if(visible&&!paused){t=(t+1)%8;draw()}},1000);
+}
+
+// nav highlights the section on screen
+const links=[...document.querySelectorAll('.nav a:not(.mark)')];
+const spy=()=>links.forEach(a=>{const r=document.querySelector(a.hash).getBoundingClientRect();a.classList.toggle('here',r.top<innerHeight/2&&r.bottom>innerHeight/2)});
+addEventListener('scroll',spy,{passive:true});
+
+document.getElementById('pause').addEventListener('click',e=>{
+  paused=!paused;root.classList.toggle('paused',paused);
+  e.target.setAttribute('aria-pressed',paused);
+  e.target.textContent=paused?'Play animations':'Pause animations';
+});
+})();
+</script>
+</body>
+</html>
